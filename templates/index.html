@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhishGuard Analyzer — Online Safety & URL Risk Checker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>PhishGuard Analyzer</h1>
+      <p class="subtitle">
+        Heuristic URL risk scoring and online safety awareness helper.
+        Results are indicative—always verify sender context and domain authenticity.
+      </p>
+    </header>
+
+    <section class="card">
+      <form method="POST" class="scan-form">
+        <label for="url-input">Enter a URL to inspect</label>
+        <div class="input-row">
+          <input
+            id="url-input"
+            type="text"
+            name="url"
+            placeholder="e.g., https://example.com or http://192.168.1.10/login-verify@test.com"
+            value="{{ result.url if result else '' }}"
+            required
+          />
+          <button type="submit">Analyze URL</button>
+        </div>
+      </form>
+
+      {% if result %}
+      <div class="result-box risk-{{ result.risk_level | lower }}">
+        <div class="result-header">
+          <span class="badge">{{ result.risk_level }} Risk</span>
+          <span class="score">Risk Score: <strong>{{ result.score }} / 100</strong></span>
+        </div>
+        <p class="scanned-url"><strong>Target:</strong> {{ result.url }}</p>
+        <ul class="reasons-list">
+          {% for reason in result.reasons %}
+          <li>{{ reason }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>Spot the Phish: Common Red Flags</h2>
+      <div class="tips-grid">
+        <div class="tip">
+          <h3>Lookalike & Hyphenated Domains</h3>
+          <p>Attackers often register domains with extra words, numbers, or hyphens mimicking trusted brands.</p>
+        </div>
+        <div class="tip">
+          <h3>'@' & Subdomain Tricks</h3>
+          <p>Long chains of subdomains or an '@' symbol in a link can distract casual readers from the true host.</p>
+        </div>
+        <div class="tip">
+          <h3>Urgent Credential Prompts</h3>
+          <p>Fake "account suspended" or "verify within 24 hours" pages push people to rush without checking the URL.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Recent Scan History (Stored in SQLite)</h2>
+      {% if history %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>URL</th>
+              <th>Score</th>
+              <th>Risk</th>
+              <th>Scanned At</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in history %}
+            <tr>
+              <td class="url-cell">{{ item.url }}</td>
+              <td>{{ item.score }}</td>
+              <td><span class="mini-badge risk-{{ item.risk_level | lower }}">{{ item.risk_level }}</span></td>
+              <td>{{ item.scanned_at }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="muted">No scans recorded yet. Submit a URL above to test.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
